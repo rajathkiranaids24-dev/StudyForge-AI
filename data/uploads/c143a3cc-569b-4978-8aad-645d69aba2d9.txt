@@ -1,0 +1,6 @@
+[Page 1]
+1. TCP Congestion Control
+Slow Start doubles the congestion window (cwnd) every round-trip time until ssthresh is reached.
+[Page 2]
+2. Congestion Avoidance
+After reaching ssthresh, TCP increases cwnd linearly by 1 MSS per RTT using Additive Increase Multiplicative Decrease (AIMD).

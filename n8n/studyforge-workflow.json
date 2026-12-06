@@ -1,0 +1,243 @@
+{
+  "name": "StudyForge AI — Multi-Agent Study Material & Quiz Orchestrator",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "studyforge-generate",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "node-webhook-trigger",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || $input.first().json;\nreturn [{ json: {\n  packageId: body.packageId,\n  documentId: body.documentId,\n  executionDbId: body.executionDbId,\n  callbacks: body.callbacks,\n  maxRetries: body.config?.maxRetries ?? 2,\n  attempt: 1\n}}];"
+      },
+      "id": "node-init-context",
+      "name": "Code: Initialize Workflow Context",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.callbacks.contentAnalyst }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-StudyForge-Webhook-Secret",
+              "value": "={{ $env.N8N_WEBHOOK_SECRET }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ packageId: $json.packageId, executionDbId: $json.executionDbId }) }}",
+        "options": {
+          "retry": {
+            "enabled": true,
+            "maxTries": 3
+          }
+        }
+      },
+      "id": "node-content-analyst",
+      "name": "HTTP Request: Agent 1 Content Analyst",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Code: Initialize Workflow Context').item.json.callbacks.quizCreator }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-StudyForge-Webhook-Secret",
+              "value": "={{ $env.N8N_WEBHOOK_SECRET }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ packageId: $('Code: Initialize Workflow Context').item.json.packageId, executionDbId: $('Code: Initialize Workflow Context').item.json.executionDbId }) }}",
+        "options": {
+          "retry": {
+            "enabled": true,
+            "maxTries": 3
+          }
+        }
+      },
+      "id": "node-quiz-creator",
+      "name": "HTTP Request: Agent 2 Quiz Creator",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [920, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Code: Initialize Workflow Context').item.json.callbacks.accuracyReviewer }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-StudyForge-Webhook-Secret",
+              "value": "={{ $env.N8N_WEBHOOK_SECRET }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ packageId: $('Code: Initialize Workflow Context').item.json.packageId, executionDbId: $('Code: Initialize Workflow Context').item.json.executionDbId }) }}"
+      },
+      "id": "node-accuracy-reviewer",
+      "name": "HTTP Request: Agent 3 Accuracy Reviewer & A2A",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1160, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{ $json.result.verifiedCount }}",
+              "operation": "larger",
+              "value2": 0
+            }
+          ]
+        }
+      },
+      "id": "node-if-verified",
+      "name": "IF: At Least One Question Verified",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1400, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Code: Initialize Workflow Context').item.json.callbacks.finalize }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-StudyForge-Webhook-Secret",
+              "value": "={{ $env.N8N_WEBHOOK_SECRET }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ packageId: $('Code: Initialize Workflow Context').item.json.packageId, executionDbId: $('Code: Initialize Workflow Context').item.json.executionDbId }) }}"
+      },
+      "id": "node-queue-approval",
+      "name": "HTTP Request: Queue Teacher Approval",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1640, 220]
+    },
+    {
+      "parameters": {
+        "resume": "webhook",
+        "options": {}
+      },
+      "id": "node-wait-teacher",
+      "name": "Wait: Teacher Approval Callback",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [1880, 220]
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{ $json.action }}",
+        "rules": {
+          "rules": [
+            { "value2": "Published", "output": 0 },
+            { "value2": "Revision Requested", "output": 1 },
+            { "value2": "Rejected", "output": 2 }
+          ]
+        }
+      },
+      "id": "node-switch-decision",
+      "name": "Switch: Teacher Decision",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [2100, 220]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Code: Initialize Workflow Context').item.json.callbacks.statusCallback }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-StudyForge-Webhook-Secret",
+              "value": "={{ $env.N8N_WEBHOOK_SECRET }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ packageId: $('Code: Initialize Workflow Context').item.json.packageId, executionDbId: $('Code: Initialize Workflow Context').item.json.executionDbId, node: 'Quality Gate Warning', status: 'failed', detail: 'No questions passed verification', workflowStatus: 'failed' }) }}"
+      },
+      "id": "node-report-failure",
+      "name": "HTTP Request: Report Verification Failure",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1640, 420]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [[{ "node": "Code: Initialize Workflow Context", "type": "main", "index": 0 }]]
+    },
+    "Code: Initialize Workflow Context": {
+      "main": [[{ "node": "HTTP Request: Agent 1 Content Analyst", "type": "main", "index": 0 }]]
+    },
+    "HTTP Request: Agent 1 Content Analyst": {
+      "main": [[{ "node": "HTTP Request: Agent 2 Quiz Creator", "type": "main", "index": 0 }]]
+    },
+    "HTTP Request: Agent 2 Quiz Creator": {
+      "main": [[{ "node": "HTTP Request: Agent 3 Accuracy Reviewer & A2A", "type": "main", "index": 0 }]]
+    },
+    "HTTP Request: Agent 3 Accuracy Reviewer & A2A": {
+      "main": [[{ "node": "IF: At Least One Question Verified", "type": "main", "index": 0 }]]
+    },
+    "IF: At Least One Question Verified": {
+      "main": [
+        [{ "node": "HTTP Request: Queue Teacher Approval", "type": "main", "index": 0 }],
+        [{ "node": "HTTP Request: Report Verification Failure", "type": "main", "index": 0 }]
+      ]
+    },
+    "HTTP Request: Queue Teacher Approval": {
+      "main": [[{ "node": "Wait: Teacher Approval Callback", "type": "main", "index": 0 }]]
+    },
+    "Wait: Teacher Approval Callback": {
+      "main": [[{ "node": "Switch: Teacher Decision", "type": "main", "index": 0 }]]
+    },
+    "Switch: Teacher Decision": {
+      "main": [
+        [],
+        [{ "node": "HTTP Request: Agent 3 Accuracy Reviewer & A2A", "type": "main", "index": 0 }],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "studyforge-v1.0.0"
+}

@@ -1,0 +1,43 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+2 0 obj
+<< /Length 756 >>
+stream
+BT /F1 11 Tf 40 740 Td 15 TL (Chapter 1: Operating System CPU Scheduling) Tj T* (CPU scheduling selects which ready process executes next on the processor core.) Tj T* (Preemptive scheduling allows the OS kernel to interrupt a running process when a) Tj T* (higher-priority task arrives or a time quantum expires. Non-preemptive scheduling) Tj T* (lets a process hold the CPU until it terminates or blocks on I/O.) Tj T* (Key performance metrics include Turnaround Time = Completion Time - Arrival Time,) Tj T* (Waiting Time = Turnaround Time - Burst Time, and CPU Utilization.) Tj T* (Shortest Job First \(SJF\) minimizes average waiting time for a known set of burst times) Tj T* (but can cause starvation for long-running processes without aging.) Tj ET
+endstream
+endobj
+3 0 obj
+<< /Length 649 >>
+stream
+BT /F1 11 Tf 40 740 Td 15 TL (Chapter 2: Round Robin and Multilevel Feedback Queues) Tj T* (Round Robin \(RR\) assigns a fixed time quantum q \(typically 10 to 100 milliseconds\).) Tj T* (If q is very large, Round Robin degenerates into First-Come First-Served \(FCFS\).) Tj T* (If q is too small, frequent context switching overhead degrades system throughput.) Tj T* (Multilevel Feedback Queue \(MLFQ\) dynamically moves processes between priority queues) Tj T* (based on observed CPU burst behavior, rewarding I/O-bound interactive jobs with higher) Tj T* (priority while preventing starvation through periodic priority boosting \(aging\).) Tj ET
+endstream
+endobj
+4 0 obj
+<< /Type /Page /Parent 6 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R >> >> /Contents 2 0 R >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 6 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R >> >> /Contents 3 0 R >>
+endobj
+6 0 obj
+<< /Type /Pages /Kids [4 0 R 5 0 R] /Count 2 >>
+endobj
+7 0 obj
+<< /Type /Catalog /Pages 6 0 R >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000079 00000 n 
+0000000886 00000 n 
+0000001586 00000 n 
+0000001712 00000 n 
+0000001838 00000 n 
+0000001901 00000 n 
+trailer
+<< /Size 8 /Root 7 0 R >>
+startxref
+1950
+%%EOF
