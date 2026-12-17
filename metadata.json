@@ -1,0 +1,6 @@
+{
+  "name": "StudyForge AI",
+  "description": "Multi-agent study material and quiz generator powered by RAG, A2A specialist verification, n8n workflow orchestration, and mandatory teacher approval.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

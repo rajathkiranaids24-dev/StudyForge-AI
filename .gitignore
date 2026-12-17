@@ -1,0 +1,30 @@
+# Dependencies & Build Artifacts
+node_modules/
+build/
+dist/
+coverage/
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log
+
+# Secrets & Environment Files (NEVER commit real secrets)
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+!.streamlit/secrets.toml.example
+
+# Local Databases, Secrets & Uploaded Runtime Files
+data/*.db
+data/*.db-*
+data/.session_secret
+data/uploads/*
+!data/uploads/.gitkeep

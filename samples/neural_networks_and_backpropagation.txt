@@ -1,0 +1,81 @@
+[Page 1]
+CS-410: Deep Learning Foundations
+Lecture 4: Feedforward Neural Networks and Backpropagation
+
+1. Artificial Neurons and the Perceptron Model
+An artificial neuron computes a weighted linear combination of its input features x = [x1, x2, ..., xn] plus a scalar bias term b, followed by a nonlinear activation function sigma(z). Mathematically:
+  z = w^T x + b = sum_{i=1}^{n} (w_i * x_i) + b
+  a = sigma(z)
+
+Without a nonlinear activation function, stacking multiple linear layers collapses algebraically into a single linear transformation. Therefore, nonlinearity is strictly required for a neural network to approximate non-linearly separable functions such as the XOR logical gate.
+
+Key Definition — Universal Approximation Theorem:
+A feedforward neural network with a single hidden layer containing a finite number of neurons and a non-polynomial activation function can approximate any continuous function on compact subsets of R^n to arbitrary precision, given sufficiently many hidden units. However, the theorem does not guarantee that gradient-based optimization will easily discover the optimal weights.
+
+[Page 2]
+2. Common Activation Functions and Their Properties
+2.1 Sigmoid Function
+Formula: sigma(z) = 1 / (1 + e^(-z))
+Output range: (0, 1). Derivative: sigma'(z) = sigma(z) * (1 - sigma(z)).
+Limitation: Sigmoid saturates for large positive or negative z, causing its derivative to approach zero (the vanishing gradient problem). Additionally, its outputs are not zero-centered, which can cause zig-zagging gradient updates during optimization.
+
+2.2 Hyperbolic Tangent (tanh)
+Formula: tanh(z) = (e^z - e^(-z)) / (e^z + e^(-z))
+Output range: (-1, 1). Derivative: tanh'(z) = 1 - tanh^2(z).
+Advantage over Sigmoid: Outputs are zero-centered, making optimization easier in hidden layers. Still suffers from saturation and vanishing gradients at extreme magnitudes.
+
+2.3 Rectified Linear Unit (ReLU)
+Formula: ReLU(z) = max(0, z)
+Derivative: 1 for z > 0, and 0 for z < 0.
+Advantage: Does not saturate in the positive region, greatly mitigating the vanishing gradient problem and accelerating convergence by up to 6x compared to tanh in deep architectures.
+Limitation — Dying ReLU Problem: If a large gradient pushes a neuron's bias deeply negative, the neuron may output 0 for all training inputs, causing its gradient to remain permanently zero. Variants such as Leaky ReLU (f(z) = max(0.01*z, z)) address this by preserving a small non-zero slope for negative inputs.
+
+[Page 3]
+3. Loss Functions and Forward Propagation
+During forward propagation, input data passes sequentially through layers l = 1, 2, ..., L:
+  z^(l) = W^(l) a^(l-1) + b^(l)
+  a^(l) = g^(l)(z^(l))
+where a^(0) = x is the input vector and a^(L) = y_hat is the network prediction.
+
+Common Objective (Loss) Functions:
+- Mean Squared Error (MSE) for regression: L = (1 / N) * sum_{i=1}^{N} (y_i - y_hat_i)^2
+- Binary Cross-Entropy (BCE) for binary classification: L = -[y * log(y_hat) + (1 - y) * log(1 - y_hat)]
+- Categorical Cross-Entropy with Softmax for multi-class classification:
+  Softmax(z_k) = e^(z_k) / sum_j e^(z_j)
+  L = - sum_k y_k * log(y_hat_k)
+
+Important Exam Note: Using MSE with a sigmoid output layer for classification produces non-convex loss landscapes with flat plateaus where gradients vanish when predictions are confidently wrong. Cross-entropy cancels the sigmoid derivative term, yielding a clean error gradient (y_hat - y).
+
+[Page 4]
+4. Backpropagation and the Multivariate Chain Rule
+Backpropagation is an efficient dynamic programming algorithm for computing exact partial derivatives of the loss function L with respect to every weight W^(l) and bias b^(l) by applying the chain rule backwards from the output layer L to layer 1.
+
+Define the layer error signal (delta) as:
+  delta^(l) = dL / dz^(l)
+
+Core Backpropagation Equations:
+1. Output layer error (for cross-entropy + softmax or MSE + linear):
+   delta^(L) = a^(L) - y
+2. Hidden layer error recursion (propagating backwards):
+   delta^(l) = ((W^(l+1))^T delta^(l+1)) elementwise_product g'^(l)(z^(l))
+3. Weight gradient:
+   dL / dW^(l) = delta^(l) (a^(l-1))^T
+4. Bias gradient:
+   dL / db^(l) = delta^(l)
+
+Computational Complexity: Computing gradients via finite numerical differences requires O(P) forward passes where P is the number of parameters. Backpropagation computes all P gradients in a single forward pass plus a single backward pass — O(1) passes regardless of P.
+
+[Page 5]
+5. Optimization and Regularization Techniques
+5.1 Gradient Descent Update Rule
+With learning rate eta > 0, parameters update via:
+  W <- W - eta * (dL / dW)
+Mini-batch Stochastic Gradient Descent (SGD) computes gradients over small batches (typically 32 to 256 samples), providing faster updates and implicit regularization through gradient noise.
+
+5.2 Adam Optimizer
+Adam (Adaptive Moment Estimation) combines momentum (exponentially weighted moving average of past gradients, beta1 = 0.9) and RMSProp (exponentially weighted moving average of squared gradients, beta2 = 0.999) with bias correction terms for early training steps.
+
+5.3 Preventing Overfitting
+- L2 Regularization (Weight Decay): Adds (lambda / 2) * ||W||_2^2 to the loss function, penalizing large weights and encouraging smoother decision boundaries.
+- Dropout: Randomly sets a fraction p of hidden activations to zero during each training step, preventing co-adaptation of neurons. At test time, inverted dropout keeps weights unchanged because activations were scaled by 1 / (1 - p) during training.
+- Early Stopping: Halts training when validation loss fails to improve for a specified patience window, retaining the checkpoint with lowest validation error.
