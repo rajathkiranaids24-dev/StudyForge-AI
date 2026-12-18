@@ -1,7 +1,7 @@
 # StudyForge AI — Streamlit Multi-Agent Study Material & Quiz Platform
 
 StudyForge AI is a production-ready **Streamlit** EdTech SaaS application that transforms uploaded course materials (`PDF`, `DOCX`, `PPTX`, `TXT`) into RAG-grounded study notes and verified multi-format quizzes using three specialized Gemini agents, A2A specialist verification, optional n8n webhooks, and mandatory Human-in-the-Loop teacher approval.
-
+https://studyforge-ai-3mtfmgp2uwwusufj39p9xs.streamlit.app/
 ## Features & Architecture
 
 - **11 Complete Streamlit Pages (`pages/`)**:
